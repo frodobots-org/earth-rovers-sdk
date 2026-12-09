@@ -19,7 +19,7 @@
 - Python 3.9 or higher
 - Frodobots API key
 
-The SDK uses [Playwright](https://playwright.dev/python/), which downloads and manages its own Chromium — no separate browser install is required. To use a specific browser binary instead (e.g. real Google Chrome), set `CHROME_EXECUTABLE_PATH` in your `.env`.
+The SDK uses [Playwright](https://playwright.dev/python/), which can download and manage its own Chromium for local installs. The Docker image instead uses the pinned Chrome for Testing release in the Dockerfile. To use a specific browser binary instead (e.g. real Google Chrome), set `CHROME_EXECUTABLE_PATH` in your `.env`.
 
 ## The Earth Rover family
 
@@ -769,7 +769,7 @@ Fixes, in order of preference:
 
 1. Install Google Chrome — the SDK picks it up automatically on next start.
 2. On platforms without Chrome builds (e.g. Jetson / arm64 Linux): `sudo apt install chromium-browser`, then set `CHROME_EXECUTABLE_PATH=/usr/bin/chromium-browser` in `.env` (distro Chromium builds include H.264).
-3. Docker: the image uses the bundled Chromium; if your bot streams H.264, install `chromium` in the image and set `CHROME_EXECUTABLE_PATH=/usr/bin/chromium`.
+3. Docker: the image uses the pinned Chrome for Testing executable by default. To use a different browser, provide a compatible, patched executable and set `CHROME_EXECUTABLE_PATH` to its path in the container.
 
 **"Executable doesn't exist at ..." on startup** — run `python -m playwright install chromium` in the same Python environment, and re-run it after upgrading the `playwright` package.
 
