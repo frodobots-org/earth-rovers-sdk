@@ -1,0 +1,38 @@
+name: SDK Docker browser
+on:
+  pull_request:
+    paths:
+      - Dockerfile
+      - requirements.txt
+      - .github/workflows/docker-browser.yml
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: docker build --tag rover-sdk-check .
+      - name: Check browser and SDK tests without network access
+        run: |
+          docker run --rm --network none rover-sdk-check python3 -m unittest discover -s tests
+          docker run --rm -i --init --network none rover-sdk-check python3 - <<'PY'
+          import os
+          from playwright.sync_api import sync_playwright
+
+          with sync_playwright() as playwright:
+              browser = playwright.chromium.launch(executable_path=os.environ["CHROME_EXECUTABLE_PATH"])
+              assert browser.version == "159.0.8154.59", browser.version
+              page = browser.new_page()
+              page.set_content('<button id="join" onclick="this.textContent=\'joined\'">join</button>')
+              page.click("#join")
+              assert page.locator("#join").inner_text() == "joined"
+              assert page.evaluate("""() => document.createElement("video").canPlayType('video/mp4; codecs="avc1.42E01E"')""")
+              browser.close()
+          PY
